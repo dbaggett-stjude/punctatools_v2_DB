@@ -1,0 +1,10 @@
+{
+  "input_folder": "./Adjusted_Tiff",
+  "output_folder": "./Cellpose_2_1",
+  "cellpose_model": "cyto3",
+  "channels": [2,1],
+  "diameter": 180,
+  "flow_threshold": 0.5,
+  "cellprob_threshold": 0.0,
+  "use_gpu": true
+}

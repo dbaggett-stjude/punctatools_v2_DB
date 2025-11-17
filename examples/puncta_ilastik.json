@@ -1,0 +1,11 @@
+{ 
+  "segmentation_method": "ilastik",
+  "input_dir": "./Cellpose_2_1",
+  "output_dir": "./Ilastik_Segm",
+  "ilastik_path":"./ilastik-1.4.0.post1-gpu-Linux/run_ilastik.sh",
+  "ilastik_model":"./Ilastik_Models/example.ilp",
+  "norm_method":"IQR_scaling",
+  "show_score": false,
+  "roi_ch": 2,
+  "signal_ch": 1
+}

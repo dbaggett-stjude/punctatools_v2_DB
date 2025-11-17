@@ -1,0 +1,17 @@
+{
+  "segmentation_method": "cellpose",
+  "input_folder": "../../new_puncta_segmentation/temp/roi",
+  "output_folder": "../../new_puncta_segmentation/temp/puncta",
+  "cellpose_model": "nuclei",
+  "roi_ch": -1,
+  "trgt_ch": 1,
+  "diameter": 7,
+  "flow_threshold": 1.0,
+  "cellprob_threshold": -2.0,
+  "use_gpu": true,
+  "coverage_threshold": 0.5,
+  "percentile": 95,
+  "blur_ksize": [5, 5],
+  "blur_sigma": 3.0,
+  "overlap_threshold": 0.0
+}
