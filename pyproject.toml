@@ -9,8 +9,8 @@ description = "ROI and puncta segmentation plus quantification utilities for flu
 readme = "README.md"
 license = {text = "MIT"}
 authors = [
-  {name = "Ali Khalighifar", email = "ali@example.com"},
-  {name = "David Baggett", email = "david@example.com"}
+  {name = "Ali Khalighifar", email = "Ali.Khalighifar@stjude.org"},
+  {name = "David Baggett", email = "David.Baggett@stjude.org"}
 ]
 requires-python = ">=3.9"
 dependencies = [
@@ -29,7 +29,7 @@ dependencies = [
 ]
 
 [project.urls]
-homepage = "https://github.com/example/punctatools"
+homepage = "https://github.com/stjude/punctatools_v2"
 
 [project.scripts]
 punctatools = "punctatools.cli:main"
