@@ -107,6 +107,29 @@ class IlastikPunctaConfig:
 
 
 @dataclass
+class IlastikTrainingConfig:
+    input_dir: Path
+    output_dir: Path
+    norm_method: str = "IQR_scaling"
+    signal_ch: int = 1
+    roi_ch: int = -1
+
+    @classmethod
+    def from_mapping(cls, mapping: Mapping[str, Any]) -> "IlastikTrainingConfig":
+        required = ["input_dir", "output_dir"]
+        missing = [p for p in required if p not in mapping or mapping[p] in (None, "")]
+        if missing:
+            raise ValueError(f"Missing Ilastik training parameters: {', '.join(missing)}")
+        return cls(
+            input_dir=Path(mapping["input_dir"]),
+            output_dir=Path(mapping["output_dir"]),
+            norm_method=mapping.get("norm_method", cls.norm_method),
+            signal_ch=int(mapping.get("signal_ch", cls.signal_ch)),
+            roi_ch=int(mapping.get("roi_ch", cls.roi_ch)),
+        )
+
+
+@dataclass
 class QuantificationConfig:
     input_dir: Path
     output_dir: Path

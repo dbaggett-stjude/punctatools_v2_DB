@@ -1,7 +1,7 @@
 {
   "segmentation_method": "cellpose",
-  "input_folder": "../../new_puncta_segmentation/temp/roi",
-  "output_folder": "../../new_puncta_segmentation/temp/puncta",
+  "input_folder": "./data/roi_segmented",
+  "output_folder": "./data/puncta_segmented",
   "cellpose_model": "nuclei",
   "roi_ch": -1,
   "trgt_ch": 1,

@@ -1,6 +1,6 @@
 {
-    "input_dir": "./Ilastik_Segm/Group_1",
-	"output_dir": "./ROI_quant",
+    "input_dir": "./data/segmented",
+	"output_dir": "./data/quantification",
 	"intensity_chs" : [0,1],
 	"ROI_chs": [2],
 	"ch_names":["Hoechst","GFP","Whole_Cell","Norm_GFP","GFP_Ilastik_Score","GFP_puncta"],
