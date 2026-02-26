@@ -1,13 +1,11 @@
 import json
 import os
+import re
 from pathlib import Path
 
-import bioformats
-import javabridge
 import numpy as np
 import pandas as pd
-from bioformats import logback
-from bioformats.omexml import OMEXML
+import tifffile as tiff
 from itertools import combinations
 from scipy.stats import mode, pearsonr, spearmanr
 from sklearn.metrics import mutual_info_score
@@ -24,6 +22,97 @@ from skimage.measure import (
 from tqdm import tqdm
 
 from punctatools.config import QuantificationConfig
+
+try:
+    import javabridge
+    import bioformats
+    from bioformats import logback
+    from bioformats.omexml import OMEXML
+    _HAS_BIOFORMATS = True
+except ImportError:
+    _HAS_BIOFORMATS = False
+
+
+class _TiffPixelsMeta:
+    """Lightweight stand-in for OMEXML Pixels so get_xyz_physical_size works."""
+
+    def __init__(self, size_x, size_y, size_z, unit):
+        self.PhysicalSizeX = size_x
+        self.PhysicalSizeY = size_y
+        self.PhysicalSizeZ = size_z
+        self.PhysicalSizeXUnit = unit
+        self.PhysicalSizeYUnit = unit
+        self.PhysicalSizeZUnit = unit
+
+
+class _TiffImageMeta:
+    def __init__(self, pixels):
+        self.Pixels = pixels
+
+
+class _TiffMeta:
+    """Minimal metadata adapter matching the OMEXML interface used here."""
+
+    def __init__(self, pixels_meta):
+        self._image_meta = _TiffImageMeta(pixels_meta)
+
+    def image(self):
+        return self._image_meta
+
+
+def _load_bioimage_tifffile(image_path):
+    """Load an image and extract metadata using tifffile (no Java required)."""
+    with tiff.TiffFile(str(image_path)) as tf:
+        data = tf.asarray()
+        tags = tf.pages[0].tags
+
+        x_res = tags.get("XResolution")
+        y_res = tags.get("YResolution")
+        size_x = 1.0
+        size_y = 1.0
+        if x_res is not None:
+            num, den = x_res.value
+            if num > 0:
+                size_x = den / num
+        if y_res is not None:
+            num, den = y_res.value
+            if num > 0:
+                size_y = den / num
+
+        size_z = 1.0
+        unit = "AU"
+        desc_tag = tags.get("ImageDescription")
+        if desc_tag is not None:
+            desc = desc_tag.value
+            spacing_m = re.search(r"spacing=([\d.]+)", desc)
+            if spacing_m:
+                size_z = float(spacing_m.group(1))
+            unit_m = re.search(r"unit=(\w+)", desc)
+            if unit_m:
+                unit = unit_m.group(1)
+
+    if data.ndim == 4:
+        z, c, h, w = data.shape
+        data = np.transpose(data, (0, 2, 3, 1))  # (Z, C, Y, X) -> (Z, Y, X, C)
+    elif data.ndim == 3:
+        data = data[..., np.newaxis]  # (Z, Y, X) -> (Z, Y, X, 1)
+
+    meta = _TiffMeta(_TiffPixelsMeta(size_x, size_y, size_z, unit))
+    return data, meta
+
+
+def _load_bioimage_bioformats(image_path):
+    """Load an image and extract metadata using python-bioformats (requires Java)."""
+    ome_xml = bioformats.get_omexml_metadata(image_path)
+    meta = OMEXML(ome_xml)
+    size_z = meta.image().Pixels.SizeZ
+    reader = bioformats.ImageReader(image_path)
+    z_stack = []
+    for z in range(size_z):
+        plane = reader.read(z=z, t=0, rescale=False)
+        z_stack.append(plane)
+    z_stack = np.stack(z_stack, axis=0)  # Shape: (Z, Y, X, C)
+    return z_stack, meta
 
 def ensure_list_of_int(x):
     if isinstance(x, int):
@@ -116,28 +205,14 @@ def set_ROI_quant_params(config: QuantificationConfig, num_ch: int):
 
 
 def load_bioimage(image_path):
-    #read metadata
-    ome_xml = bioformats.get_omexml_metadata(image_path)
-    meta = OMEXML(ome_xml)
-    size_z = meta.image().Pixels.SizeZ
-    size_c = meta.image().Pixels.SizeC
-    size_t = meta.image().Pixels.SizeT
-    pixel_type = meta.image().Pixels.PixelType
-    #print(f"Z-stack size: {size_z}, Channels: {size_c}, Timepoints: {size_t}, Type: {pixel_type}")
-    # Initialize reader
-    reader = bioformats.ImageReader(image_path)
-    #compile all the z-stacks
-    z_stack = []
-    for z in range(size_z):
-        plane = reader.read(z=z, t=0, rescale=False)
-       # print("plane shape:")
-        #print(plane.shape)
-        z_stack.append(plane)
-    # Convert list of 2D arrays to 3D numpy array
-    z_stack = np.stack(z_stack, axis=0)  # Shape: (Z, Y, X, C)
-    #print("zstack shape")
-    #print(z_stack.shape)
-    return z_stack, meta
+    """Load an image and its metadata.
+
+    Uses python-bioformats when available (supports proprietary microscope
+    formats).  Falls back to tifffile for TIFF / OME-TIFF files.
+    """
+    if _HAS_BIOFORMATS and javabridge.get_env() is not None:
+        return _load_bioimage_bioformats(str(image_path))
+    return _load_bioimage_tifffile(str(image_path))
     
 def get_xyz_physical_size(metadata):
     pixels = metadata.image().Pixels
@@ -782,8 +857,11 @@ def run_quantification(config_path: Path) -> None:
     input_dir = quant_config.input_dir
     output_dir = quant_config.output_dir
     file_extension = quant_config.file_extension
-    javabridge.start_vm(class_path=bioformats.JARS, run_headless=True)
-    logback.basic_config()
+
+    use_bioformats = _HAS_BIOFORMATS
+    if use_bioformats:
+        javabridge.start_vm(class_path=bioformats.JARS, run_headless=True)
+        logback.basic_config()
     try:
         params_cache = None
         for root, _, files in os.walk(input_dir):
@@ -824,4 +902,5 @@ def run_quantification(config_path: Path) -> None:
             sub_ROI_output_dir = output_dir / "sub_ROI_quantifications"
             concatenate_csvs(sub_ROI_output_dir, 'sub_ROI_quants.csv')
     finally:
-        javabridge.kill_vm()
+        if use_bioformats:
+            javabridge.kill_vm()

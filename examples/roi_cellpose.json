@@ -1,6 +1,6 @@
 {
-  "input_folder": "./Adjusted_Tiff",
-  "output_folder": "./Cellpose_2_1",
+  "input_folder": "./data/input",
+  "output_folder": "./data/roi_segmented",
   "cellpose_model": "cyto3",
   "channels": [2,1],
   "diameter": 180,

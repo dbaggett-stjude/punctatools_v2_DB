@@ -151,11 +151,12 @@ def run_ilastik_puncta_pipeline(config: IlastikPunctaConfig) -> None:
             if roi_id == 0:
                 continue
             roi_mask = roi_stack == roi_id
-            labeled = label(roi_mask.astype(int))
-            props = regionprops(labeled)
-            if not props:
+            if not np.any(roi_mask):
                 continue
-            min_z, min_row, min_col, max_z, max_row, max_col = props[0].bbox
+            z_idx, row_idx, col_idx = np.where(roi_mask)
+            min_z, max_z = int(z_idx.min()), int(z_idx.max()) + 1
+            min_row, max_row = int(row_idx.min()), int(row_idx.max()) + 1
+            min_col, max_col = int(col_idx.min()), int(col_idx.max()) + 1
             substack = stack[min_z:max_z, :, min_row:max_row, min_col:max_col].copy()
             normalized_substack = _normalize_roi_stack(
                 substack,
@@ -339,7 +340,9 @@ def run_cellpose_puncta_pipeline(config: CellposePunctaConfig) -> None:
         stack = tiff.imread(str(tif_path))
         metadata = tiff.TiffFile(str(tif_path)).pages[0].tags
         roi_channel = stack[:, config.roi_ch]
-        target_channel = stack[:, config.trgt_ch]
+        target_channel = stack[:, config.trgt_ch].copy()
+        percentile_value = np.percentile(target_channel, 75)
+        target_channel = np.where(target_channel >= percentile_value, target_channel, 0)
         puncta_stack = np.zeros_like(target_channel, dtype=np.uint16)
         for z in range(roi_channel.shape[0]):
             unique_labels = np.unique(roi_channel[z])

@@ -19,17 +19,20 @@ dependencies = [
   "cellpose>=2.0.0",
   "scikit-image>=0.20",
   "opencv-python>=4.8",
-  "xarray>=2023.8",
   "tqdm>=4.66",
   "scipy>=1.10",
   "pandas>=2.0",
   "scikit-learn>=1.3",
+]
+
+[project.optional-dependencies]
+bioformats = [
   "javabridge>=1.0.19",
-  "python-bioformats>=4.0.0"
+  "python-bioformats>=4.0.0",
 ]
 
 [project.urls]
-homepage = "https://github.com/stjude/punctatools_v2"
+homepage = "https://github.com/stjude-cbi/punctatools_v2"
 
 [project.scripts]
 punctatools = "punctatools.cli:main"

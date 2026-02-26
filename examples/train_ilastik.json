@@ -1,0 +1,7 @@
+{
+  "input_dir": "./data/roi_segmented",
+  "output_dir": "./data/ilastik_training",
+  "norm_method": "IQR_scaling",
+  "signal_ch": 1,
+  "roi_ch": -1
+}
