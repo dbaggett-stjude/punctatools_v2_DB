@@ -5,6 +5,7 @@ import tifffile as tiff
 from cellpose import models
 from skimage import exposure
 from tqdm import tqdm
+from pathlib import Path
 
 from punctatools.config import ROISegmentationConfig
 from punctatools.utils.metadata import build_imagej_metadata
@@ -87,9 +88,13 @@ def _combine_original_and_masks(stack: np.ndarray, masks: np.ndarray) -> np.ndar
 
 def run_roi_segmentation(config: ROISegmentationConfig) -> None:
     model = models.Cellpose(model_type=config.cellpose_model, gpu=config.use_gpu)
-    input_paths = sorted(config.input_folder.expanduser().resolve().rglob("*.tif"))
+
+    # Normalize input root once and reuse it everywhere
+    input_root: Path = Path(config.input_folder).expanduser().resolve()
+    input_paths = sorted(input_root.rglob("*.tif"))
+
     if not input_paths:
-        raise FileNotFoundError(f"No TIFF files found under {config.input_folder}")
+        raise FileNotFoundError(f"No TIFF files found under {input_root}")
     for tif_path in tqdm(input_paths, desc="ROI segmentation"):
         stack = tiff.imread(str(tif_path))
         metadata = tiff.TiffFile(str(tif_path)).pages[0].tags
@@ -103,7 +108,7 @@ def run_roi_segmentation(config: ROISegmentationConfig) -> None:
         )
         stitched = _stitch_labels(masks, overlap_threshold=config.overlap_threshold)
         combined = _combine_original_and_masks(stack, stitched)
-        relative = tif_path.relative_to(config.input_folder)
+        relative = tif_path.relative_to(input_root)
         output_path = (config.output_folder / relative).with_suffix(".tif")
         output_path.parent.mkdir(parents=True, exist_ok=True)
         updated_meta = build_imagej_metadata(metadata, combined.shape)

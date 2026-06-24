@@ -112,7 +112,7 @@ def _call_ilastik(batch: Sequence["NormROI"], ilastik_path: Path, ilastik_projec
     ]
     for item in batch:
         command.append(f"'{item.output_path}'")
-    subprocess.run(" ".join(command), shell=True, check=False, text=True)
+    subprocess.run(" ".join(command), shell=True, check=False, text=True,  capture_output=True)
 
 
 def _add_channel(existing: np.ndarray, new_stack: np.ndarray) -> np.ndarray:
@@ -138,13 +138,15 @@ class NormROI:
 
 def run_ilastik_puncta_pipeline(config: IlastikPunctaConfig) -> None:
     tif_paths = sorted(config.input_dir.expanduser().resolve().rglob("*.tif"))
+    input_root: Path = Path(config.input_dir).expanduser().resolve()
+    output_root: Path = Path(config.output_dir).expanduser().resolve()
     for tif_path in tqdm(tif_paths, desc="Ilastik puncta segmentation"):
         stack = tiff.imread(str(tif_path))
         metadata = tiff.TiffFile(str(tif_path)).pages[0].tags
         roi_stack = stack[:, config.roi_ch]
         rois = np.unique(roi_stack)
         normalized_signal = np.zeros_like(roi_stack, dtype=np.uint16)
-        roi_export_dir = (config.output_dir / tif_path.stem / "ROI").resolve()
+        roi_export_dir = (config.output_dir / f"{tif_path.name}_ROI").resolve()
         roi_export_dir.mkdir(parents=True, exist_ok=True)
         prepared: List[NormROI] = []
         for roi_id in rois:
@@ -207,8 +209,8 @@ def run_ilastik_puncta_pipeline(config: IlastikPunctaConfig) -> None:
             fullstack = _add_channel(fullstack, ilastik_channel)
         fullstack = _add_channel(fullstack, puncta_channel)
         updated_meta = build_imagej_metadata(metadata, fullstack.shape)
-        relative = tif_path.relative_to(config.input_dir)
-        output_dir = (config.output_dir / relative).parent
+        relative = tif_path.relative_to(input_root)
+        output_dir = (output_root / relative).parent
         output_dir.mkdir(parents=True, exist_ok=True)
         output_file = output_dir / tif_path.name
         tiff.imwrite(
@@ -334,8 +336,11 @@ def _correct_puncta_labels(puncta: np.ndarray, cells: np.ndarray, roi_ch: int, o
 
 
 def run_cellpose_puncta_pipeline(config: CellposePunctaConfig) -> None:
+    # Normalize input root once and reuse it everywhere
     model = models.Cellpose(model_type=config.cellpose_model, gpu=config.use_gpu)
-    tif_paths = sorted(config.input_folder.expanduser().resolve().rglob("*.tif"))
+    input_root: Path = Path(config.input_folder).expanduser().resolve()
+    output_root: Path = Path(config.output_folder).expanduser().resolve()
+    tif_paths = sorted(input_root.rglob("*.tif"))
     for tif_path in tqdm(tif_paths, desc="Cellpose puncta segmentation"):
         stack = tiff.imread(str(tif_path))
         metadata = tiff.TiffFile(str(tif_path)).pages[0].tags
@@ -368,8 +373,8 @@ def run_cellpose_puncta_pipeline(config: CellposePunctaConfig) -> None:
         corrected = _correct_puncta_labels(puncta_stack, stack, roi_ch=config.roi_ch, overlap_threshold=config.overlap_threshold)
         fullstack = np.concatenate([stack, corrected[:, np.newaxis, ...]], axis=1)
         updated_meta = build_imagej_metadata(metadata, fullstack.shape)
-        relative = tif_path.relative_to(config.input_folder)
-        output_path = (config.output_folder / relative).with_suffix(".tif")
+        relative = tif_path.relative_to(input_root)
+        output_path = (output_root/ relative).with_suffix(".tif")
         output_path.parent.mkdir(parents=True, exist_ok=True)
         tiff.imwrite(
             str(output_path),
