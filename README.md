@@ -1,6 +1,6 @@
 # PunctaTools v2.0
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](LICENSE)
 
 PunctaTools is a Python toolkit for fluorescence microscopy workflows that bundles ROI segmentation, puncta segmentation, and downstream quantification into a single, reproducible package.
 
@@ -94,6 +94,4 @@ punctatools_v2/
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
-
-The optional `python-bioformats` dependency is licensed under GPL-2.0 and is not bundled with this package.
+This project is licensed under the GNU General Public License v2.0. See [LICENSE](LICENSE) for details.

@@ -7,7 +7,7 @@ name = "punctatools"
 version = "2.0.0"
 description = "ROI and puncta segmentation plus quantification utilities for fluorescence microscopy."
 readme = "README.md"
-license = {text = "MIT"}
+license = {text = "GPL-2.0-only"}
 authors = [
   {name = "Ali Khalighifar", email = "Ali.Khalighifar@stjude.org"},
   {name = "David Baggett", email = "David.Baggett@stjude.org"}
