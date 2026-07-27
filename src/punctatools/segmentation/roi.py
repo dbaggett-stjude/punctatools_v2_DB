@@ -31,6 +31,8 @@ def _segment_stack(
     channels: Sequence[int],
     flow_threshold: float,
     cellprob_threshold: float,
+    channel_axis: int,
+    z_axis: int
 ) -> np.ndarray:
     normalized = _normalize_stack(stack)
     masks = model.eval(
@@ -39,6 +41,8 @@ def _segment_stack(
         channels=channels,
         flow_threshold=flow_threshold,
         cellprob_threshold=cellprob_threshold,
+        channel_axis = channel_axis,
+        z_axis = z_axis
     )[0]
     return masks.astype(np.uint16)
 
@@ -100,6 +104,8 @@ def run_roi_segmentation(config: ROISegmentationConfig) -> None:
             series = tif.series[0]
             print("shape:", series.shape)
             print("axes :", series.axes)
+            stack_channel_axis = series.axes.index("C")
+            stack_z_axis = series.axes.index("Z")
         stack = tiff.imread(str(tif_path))
 
         metadata = tiff.TiffFile(str(tif_path)).pages[0].tags
@@ -110,6 +116,8 @@ def run_roi_segmentation(config: ROISegmentationConfig) -> None:
             channels=config.channels,
             flow_threshold=config.flow_threshold,
             cellprob_threshold=config.cellprob_threshold,
+            channel_axis = stack_channel_axis,
+            z_axis = stack_z_axis
         )
         stitched = _stitch_labels(masks, overlap_threshold=config.overlap_threshold)
         combined = _combine_original_and_masks(stack, stitched)
