@@ -100,10 +100,11 @@ def run_roi_segmentation(config: ROISegmentationConfig) -> None:
     if not input_paths:
         raise FileNotFoundError(f"No TIFF files found under {input_root}")
     for tif_path in tqdm(input_paths, desc="ROI segmentation"):
+        ##Pulling the shape and axis ordering from the tifffile metadata
         with tiff.TiffFile(tif_path) as tif:
             series = tif.series[0]
-            print("shape:", series.shape)
-            print("axes :", series.axes)
+        #    print("shape:", series.shape)
+        #    print("axes :", series.axes)
             stack_channel_axis = series.axes.index("C")
             stack_z_axis = series.axes.index("Z")
         stack = tiff.imread(str(tif_path))

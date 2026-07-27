@@ -70,4 +70,4 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     args.func(args)
     
-    print ("Verify changes took -DB")
+    #print ("Verify changes took -DB")
