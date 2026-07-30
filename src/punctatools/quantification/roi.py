@@ -670,7 +670,7 @@ def set_ROI_regionprops_properties(params:dict,ROI_ch,num_ch):
     if params['ROI_ch_intensity']:
         properties.append('intensity_mean')
         for ch in intensity_chs:
-            prop_colnames.append(('intensity_mean-'+str(ch),ROI_ch_name + "_"+params['ch_names'][ch]+'_avg_value'))
+            prop_colnames.append(('intensity_mean-'+str(ch),ROI_ch_name + "_mean_"+params['ch_names'][ch]+'_intensity'))
         
     return properties, prop_colnames, extra_properties
 
