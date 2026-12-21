@@ -160,9 +160,9 @@ class QuantificationConfig:
             input_dir=Path(mapping["input_dir"]),
             output_dir=Path(mapping["output_dir"]),
             file_extension=str(mapping.get("file_extension", ".tif")),
-            intensity_chs=_ensure_sequence(mapping["intensity_chs"]),
-            ROI_chs=_ensure_sequence(mapping["ROI_chs"]),
-            sub_ROI_chs=_ensure_sequence(mapping["sub_ROI_chs"]),
+            intensity_chs=tuple(ch - 1 for ch in _ensure_sequence(mapping["intensity_chs"])),
+            ROI_chs=tuple(ch - 1 for ch in _ensure_sequence(mapping["ROI_chs"])),
+            sub_ROI_chs=tuple(ch - 1 for ch in _ensure_sequence(mapping["sub_ROI_chs"])),
             ch_names=mapping.get("ch_names"),
             options=extras,
         )
