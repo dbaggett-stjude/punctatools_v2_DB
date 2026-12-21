@@ -67,8 +67,8 @@ class CellposePunctaConfig:
             input_folder=Path(mapping["input_folder"]),
             output_folder=Path(mapping["output_folder"]),
             cellpose_model=mapping.get("cellpose_model", cls.cellpose_model),
-            roi_ch=int(mapping.get("roi_ch", cls.roi_ch)),
-            trgt_ch=int(mapping.get("trgt_ch", cls.trgt_ch)),
+            roi_ch=int(mapping.get("roi_ch", cls.roi_ch)) - 1,
+            trgt_ch=int(mapping.get("trgt_ch", cls.trgt_ch)) - 1,
             diameter=mapping.get("diameter", cls.diameter),
             flow_threshold=mapping.get("flow_threshold", cls.flow_threshold),
             cellprob_threshold=mapping.get("cellprob_threshold", cls.cellprob_threshold),
@@ -101,8 +101,8 @@ class IlastikPunctaConfig:
             ilastik_model=Path(mapping["ilastik_model"]),
             norm_method=mapping.get("norm_method", cls.norm_method),
             show_score=bool(mapping.get("show_score", cls.show_score)),
-            signal_ch=int(mapping.get("signal_ch", cls.signal_ch)),
-            roi_ch=int(mapping.get("roi_ch", cls.roi_ch)),
+            signal_ch=int(mapping.get("signal_ch", cls.signal_ch)) - 1,
+            roi_ch=int(mapping.get("roi_ch", cls.roi_ch)) - 1,
         )
 
 
