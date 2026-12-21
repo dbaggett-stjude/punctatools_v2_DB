@@ -111,8 +111,8 @@ class IlastikTrainingConfig:
     input_dir: Path
     output_dir: Path
     norm_method: str = "IQR_scaling"
-    signal_ch: int = 1
-    roi_ch: int = -1
+    signal_ch: int = 2
+    roi_ch: int = 3
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, Any]) -> "IlastikTrainingConfig":
@@ -124,8 +124,8 @@ class IlastikTrainingConfig:
             input_dir=Path(mapping["input_dir"]),
             output_dir=Path(mapping["output_dir"]),
             norm_method=mapping.get("norm_method", cls.norm_method),
-            signal_ch=int(mapping.get("signal_ch", cls.signal_ch)),
-            roi_ch=int(mapping.get("roi_ch", cls.roi_ch)),
+            signal_ch=int(mapping.get("signal_ch", cls.signal_ch)) - 1 ,
+            roi_ch=int(mapping.get("roi_ch", cls.roi_ch)) -1 ,
         )
 
 
