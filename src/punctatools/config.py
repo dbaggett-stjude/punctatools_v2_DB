@@ -49,8 +49,8 @@ class CellposePunctaConfig:
     input_folder: Path
     output_folder: Path
     cellpose_model: str = "nuclei"
-    roi_ch: int = -1
-    trgt_ch: int = 1
+    roi_ch: int = 3
+    trgt_ch: int = 2
     diameter: Optional[int] = 7
     flow_threshold: float = 1.0
     cellprob_threshold: float = -2.0
@@ -89,8 +89,8 @@ class IlastikPunctaConfig:
     ilastik_model: Path
     norm_method: str = "IQR_scaling"
     show_score: bool = False
-    signal_ch: int = 1
-    roi_ch: int = -1
+    signal_ch: int = 2
+    roi_ch: int = 3
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, Any]) -> "IlastikPunctaConfig":
