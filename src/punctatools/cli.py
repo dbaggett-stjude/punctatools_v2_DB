@@ -43,7 +43,7 @@ def _run_train_ilastik(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="PunctaTools CLI  - test message DB")
+    parser = argparse.ArgumentParser(description="PunctaTools CLI  - test message 261222 DB")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     roi_parser = subparsers.add_parser("roi-seg", help="Run ROI segmentation")
