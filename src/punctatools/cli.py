@@ -68,6 +68,6 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
+    print ("Verify changes took -DB 261222")
     args.func(args)
     
-    print ("Verify changes took -DB 261222")
