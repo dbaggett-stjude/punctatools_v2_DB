@@ -60,6 +60,8 @@ class CellposePunctaConfig:
     blur_ksize: Tuple[int, int] = (5, 5)
     blur_sigma: float = 3.0
     overlap_threshold: float = 0.0
+    min_Kp: float = 2.0
+    LP_percentile: int =50
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, Any]) -> "CellposePunctaConfig":
@@ -78,6 +80,8 @@ class CellposePunctaConfig:
             blur_ksize=tuple(mapping.get("blur_ksize", cls.blur_ksize)),  # type: ignore[arg-type]
             blur_sigma=mapping.get("blur_sigma", cls.blur_sigma),
             overlap_threshold=mapping.get("overlap_threshold", cls.overlap_threshold),
+            min_Kp = mapping.get("min_Kp", cls.min_Kp),
+            LP_percentile = mapping.get("Lp_percentile", cls.Lp_percentile)
         )
 
 
